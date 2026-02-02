@@ -1,19 +1,36 @@
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import BaseModel, Field, ValidationError, field_validator
 from typing import Optional
-from datetime import date
+import math
+
 
 class MetaAdsReport(BaseModel):
-    organizador: int = Field(..., description="Código do organizador")
-    ano_mes: str = Field(..., description="Ano e mês de referência")
-    dia_da_semana: str = Field(..., description="Dia da semana")
-    tipo_dia: str = Field(..., description="Dia útil ou fim de semana")
-    objetivo: str = Field(..., description="Objetivo da campanha")
-    date: str = Field(..., description="Data do registro")
-    adset_name: str = Field(..., description="Nome do conjunto de anúncios")
-    amount_spent: float = Field(0.0, ge=0, le= 1200.00, description="Valor gasto")
-    link_clicks: Optional[int] = Field(None, description="Cliques no link")
-    impressions: Optional[int] = Field(None, description="Impressões")
-    conversions: Optional[int] = Field(None, description="Conversões")
-    segmentacao: str = Field(..., description="Tipo de segmentação")
-    tipo_de_anuncio: str = Field(..., description="Formato do anúncio")
-    fase: str = Field(..., description="Fase da campanha")
+
+    organizador: int = Field(..., alias="Organizador")
+    ano_mes: str = Field(..., alias="Ano_Mes")
+    dia_da_semana: str = Field(..., alias="Dia_da_Semana")
+    tipo_dia: str = Field(..., alias="Tipo_Dia")
+    objetivo: str = Field(..., alias="Objetivo")
+    date: str = Field(..., alias="Date")
+    adset_name: str = Field(..., alias="AdSet_name")
+
+    amount_spent: float = Field(0.0, ge=0, le=1200.00, alias="Amount_spent")
+
+    link_clicks: Optional[int] = Field(None, alias="Link_clicks")
+    impressions: Optional[int] = Field(0, alias="Impressions")
+
+    conversions: Optional[int] = Field(None, alias="Conversions")
+
+    tipo_de_anuncio: str = Field(..., alias="Tipo_de_Anúncio")
+    fase: str = Field(..., alias="Fase")
+
+    @field_validator("*", mode="before")
+    def tratar_nan_conversions(cls, v):
+        if v is None:
+            return None
+        if isinstance(v, float) and not math.isfinite(v):
+            return None
+        return v
+
+    model_config = {
+        "populate_by_name": True
+    }
